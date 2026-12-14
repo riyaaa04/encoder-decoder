@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ Cute EN → HI Translator</title>
+  <style>
+    :root {
+      --bg: #fff8fb;
+      --card: #ffffff;
+      --border: #f3d9e6;
+      --text: #3b2d38;
+      --muted: #8a7383;
+      --pink: #f472b6;
+      --pink-hover: #ec4899;
+      --lavender: #a78bfa;
+      --mint: #34d399;
+      --peach: #fb923c;
+      --soft-pink: #fdf2f8;
+      --soft-lav: #f5f3ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Quicksand", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(#f9a8d4 1.2px, transparent 1.2px),
+        radial-gradient(circle at top left, #ffe4f1 0%, var(--bg) 45%, #eef2ff 100%);
+      background-size: 28px 28px, 100% 100%;
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 20px;
+      min-height: 100vh;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 20px 24px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(244, 114, 182, 0.1);
+    }
+    header h1 { font-size: 1.55rem; font-weight: 800; color: #be185d; }
+    header p { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+    .badge {
+      background: linear-gradient(135deg, #fbcfe8, #ddd6fe);
+      color: #6b21a8;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(167, 139, 250, 0.2);
+    }
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .metric-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(244, 114, 182, 0.08);
+      transition: transform 0.2s ease;
+    }
+    .metric-card:hover { transform: translateY(-3px); }
+    .metric-label { color: var(--muted); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .metric-value { font-size: 1.55rem; font-weight: 800; margin-top: 6px; color: #db2777; }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 22px rgba(244, 114, 182, 0.08);
+    }
+    .card h2 { font-size: 1.15rem; font-weight: 800; color: #9d174d; margin-bottom: 14px; }
+    .translator-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 720px) { .translator-grid { grid-template-columns: 1fr; } }
+    textarea {
+      width: 100%;
+      min-height: 115px;
+      background: var(--soft-pink);
+      border: 2px solid #fbcfe8;
+      border-radius: 18px;
+      color: var(--text);
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+    textarea:focus { outline: none; border-color: var(--pink); background: #fff; }
+    #tgt-output { background: var(--soft-lav); border-color: #ddd6fe; }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      background: linear-gradient(135deg, var(--pink), var(--lavender));
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      box-shadow: 0 4px 12px rgba(244, 114, 182, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(244, 114, 182, 0.4); }
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+    .latency {
+      background: #ecfdf5;
+      color: #059669;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid #fce7f3; }
+    th { color: var(--muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
+    code {
+      background: #fdf2f8;
+      color: #be185d;
+      padding: 3px 7px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+    .arch-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .arch-node {
+      background: var(--soft-lav);
+      border: 1.5px solid #ddd6fe;
+      color: #5b21b6;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 14px;
+    }
+    .arrow { color: var(--pink); font-weight: 800; font-size: 1.1rem; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      background: #fff0f6;
+      color: #be185d;
+      border: 1.5px solid #fbcfe8;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { background: #fce7f3; transform: translateY(-1px); }
+    .btn-ghost {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border: 1.5px solid #ddd6fe;
+      box-shadow: none;
+    }
+    .btn-ghost:hover { background: #ede9fe; box-shadow: none; }
+    ul { padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+    li { margin-bottom: 8px; }
+    .container { position: relative; z-index: 1; }
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.45;
+      animation: floatBlob 14s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 320px; height: 320px; background: #fbcfe8; top: -60px; left: -60px; }
+    .blob-2 { width: 360px; height: 360px; background: #ddd6fe; bottom: -80px; right: -60px; animation-delay: 3s; }
+    .blob-3 { width: 240px; height: 240px; background: #bae6fd; top: 45%; left: 75%; animation-delay: 6s; }
+    .float-char {
+      position: absolute;
+      font-weight: 800;
+      opacity: 0.14;
+      color: #db2777;
+      user-select: none;
+      animation: drift 10s ease-in-out infinite alternate;
+    }
+    @keyframes floatBlob {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(25px, 20px) scale(1.08); }
+    }
+    @keyframes drift {
+      from { transform: translateY(0px) rotate(-6deg); }
+      to { transform: translateY(-18px) rotate(6deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <span class="float-char" style="top: 8%; left: 6%; font-size: 3.2rem;">अ</span>
+    <span class="float-char" style="top: 16%; right: 8%; font-size: 2.8rem; color: #7c3aed; animation-delay: 2s;">A</span>
+    <span class="float-char" style="top: 52%; left: 3%; font-size: 2.4rem; animation-delay: 4s;">🌸</span>
+    <span class="float-char" style="bottom: 14%; left: 10%; font-size: 2.6rem; color: #7c3aed; animation-delay: 1s;">💬</span>
+    <span class="float-char" style="bottom: 10%; right: 6%; font-size: 3rem; animation-delay: 3s;">✨</span>
+    <span class="float-char" style="top: 72%; right: 12%; font-size: 2.8rem; color: #ec4899; animation-delay: 5s;">हि</span>
+    <span class="float-char" style="top: 30%; left: 12%; font-size: 1.1rem; background: rgba(255,255,255,0.65); padding: 6px 12px; border-radius: 999px; border: 1px solid #fbcfe8; opacity: 0.45; animation-delay: 1.5s;">Hello → नमस्ते</span>
+    <span class="float-char" style="top: 62%; right: 4%; font-size: 1.1rem; background: rgba(255,255,255,0.65); padding: 6px 12px; border-radius: 999px; border: 1px solid #ddd6fe; color: #6d28d9; opacity: 0.45; animation-delay: 3.5s;">AI → एआई</span>
+    <span class="float-char" style="top: 22%; left: 48%; font-size: 1.6rem; color: #f472b6; opacity: 0.25; animation-delay: 2.5s;">✦</span>
+    <span class="float-char" style="bottom: 24%; left: 45%; font-size: 1.6rem; color: #a78bfa; opacity: 0.25; animation-delay: 4.5s;">✦</span>
+  </div>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🌸 Encoder-Decoder NMT Dashboard</h1>
+        <p>Case Study 13: English → Hindi Translation (Bidirectional GRU + Bahdanau Attention)</p>
+      </div>
+      <span class="badge">✨ PyTorch Live Prototype</span>
+    </header>
+
+    <div class="grid-metrics">
+      <div class="metric-card"><div class="metric-label">🎯 Exact Match</div><div class="metric-value" id="m-exact">—</div></div>
+      <div class="metric-card"><div class="metric-label">📊 Avg BLEU-1</div><div class="metric-value" id="m-bleu1">—</div></div>
+      <div class="metric-card"><div class="metric-label">🏆 Avg BLEU-4</div><div class="metric-value" id="m-bleu4">—</div></div>
+      <div class="metric-card"><div class="metric-label">⚡ Avg Latency</div><div class="metric-value" id="m-lat">—</div></div>
+    </div>
+
+    <div class="card">
+      <h2>💬 Live Translator (English → Hindi)</h2>
+      <div class="chips">
+        <span class="chip" onclick="runTestCase('hello how are you')">👋 hello how are you</span>
+        <span class="chip" onclick="runTestCase('where is the nearest hospital')">🏥 nearest hospital</span>
+        <span class="chip" onclick="runTestCase('i love learning artificial intelligence')">🤖 love learning AI</span>
+        <span class="chip" onclick="runTestCase('deep learning is very powerful')">⚡ deep learning</span>
+        <span class="chip" onclick="runTestCase('i am hungry')">🍽️ i am hungry</span>
+      </div>
+      <div class="translator-grid">
+        <div>
+          <textarea id="src-input" placeholder="Type an English sentence (e.g., hello how are you)..."></textarea>
+        </div>
+        <div>
+          <textarea id="tgt-output" readonly placeholder="Hindi translation will appear here ✨"></textarea>
+        </div>
+      </div>
+      <div class="controls">
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button onclick="translateText()">✨ Translate</button>
+          <button class="btn-ghost" onclick="copyOutput()">📋 Copy Hindi</button>
+        </div>
+        <span class="latency" id="live-latency">⚡ Latency: —</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧪 Minimum Demonstration Checklist: 5 Test Cases</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Category</th>
+            <th>Input (EN)</th>
+            <th>Expected (HI)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="test-cases-body"></tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>🧠 Architecture Pipeline</h2>
+        <div class="arch-flow">
+          <div class="arch-node">EN Tokens</div><span class="arrow">➜</span>
+          <div class="arch-node">Embedding (64d)</div><span class="arrow">➜</span>
+          <div class="arch-node">Bi-GRU Encoder (128d)</div><span class="arrow">➜</span>
+          <div class="arch-node">Bahdanau Attention</div><span class="arrow">➜</span>
+          <div class="arch-node">GRU Decoder</div><span class="arrow">➜</span>
+          <div class="arch-node">HI Output 🌸</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>🛡️ Limitations & Responsible AI</h2>
+        <ul>
+          <li><strong>OOV Hallucination:</strong> Unseen words map to <code>&lt;UNK&gt;</code>; production systems must flag low-confidence inputs.</li>
+          <li><strong>Bias Auditing:</strong> Parallel corpora should be audited for gender/cultural bias.</li>
+          <li><strong>Transparency:</strong> Clearly label outputs as AI-generated, not certified human translation.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadInfo() {
+      const res = await fetch('/api/info');
+      const data = await res.json();
+      document.getElementById('m-exact').textContent = data.metrics.exact_match;
+      document.getElementById('m-bleu1').textContent = data.metrics.bleu1;
+      document.getElementById('m-bleu4').textContent = data.metrics.bleu4;
+      document.getElementById('m-lat').textContent = data.metrics.avg_latency;
+
+      const tbody = document.getElementById('test-cases-body');
+      tbody.innerHTML = data.test_cases.map(tc => `
+        <tr>
+          <td>${tc.id}</td>
+          <td>${tc.category}</td>
+          <td><code>${tc.en}</code></td>
+          <td><code>${tc.expected}</code></td>
+          <td><button class="btn-sm" onclick="runTestCase('${tc.en.replace(/'/g, "\\'")}')">▶ Run</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function translateText() {
+      const text = document.getElementById('src-input').value.trim();
+      if (!text) return;
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+      document.getElementById('tgt-output').value = data.translation;
+      document.getElementById('live-latency').textContent = `⚡ Latency: ${data.latency_ms} ms`;
+    }
+
+    function runTestCase(enText) {
+      document.getElementById('src-input').value = enText;
+      translateText();
+    }
+
+    function copyOutput() {
+      const out = document.getElementById('tgt-output').value;
+      if (out) navigator.clipboard.writeText(out);
+    }
+
+    loadInfo();
+  </script>
+</body>
+</html>
